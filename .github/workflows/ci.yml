@@ -1,0 +1,47 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mappen:
+    runs-on: ubuntu-latest
+    outputs:
+      sla_over: ${{ steps.kijk.outputs.sla_over }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - id: kijk
+        run: if [ -e SLA_OVER ]; then echo "sla_over=ja" >> "$GITHUB_OUTPUT"; fi
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: if [ -e FOUT ]; then echo "Ingebouwde fout gevonden"; exit 1; fi
+  namen:
+    needs: mappen
+    if: needs.mappen.outputs.sla_over != 'ja'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo goed
+  zonder-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo goed
+  draai:
+    needs: mappen
+    name: bundel ${{ matrix.nr }} van 2
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        nr: [1, 2]
+    steps:
+      - run: echo goed
+  bundels:
+    needs: draai
+    if: ${{ always() && !contains(fromJSON('["success", "skipped"]'), needs.draai.result) }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
