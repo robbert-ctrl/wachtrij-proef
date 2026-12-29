@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: if [ -e FOUT ]; then echo "Ingebouwde fout gevonden"; exit 1; fi
+      - run: if [ -e BREUK ] && [ "${GITHUB_REF_NAME#wachtrij/proef2-}" = "$GITHUB_REF_NAME" ]; then echo "Rode main, met opzet"; exit 1; fi
   namen:
     needs: mappen
     if: needs.mappen.outputs.sla_over != 'ja'
